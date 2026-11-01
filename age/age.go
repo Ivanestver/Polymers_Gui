@@ -275,16 +275,16 @@ DoAging3 does not consider relation between cuts count, O-containing groups coun
 Places them independently.
 */
 func DoAging3(globula *views.GlobulaView, ncut, OcontainingCount, ncross int) error {
-	if ncut < OcontainingCount {
-		return errors.New("ncut is less that the O-containing monomers count")
+	if ncut > OcontainingCount {
+		return errors.New("количество разрывов должно быть меньше либо равно количеству кислоросодержащих групп")
 	}
 
-	alg := _NewAgeAlg(globula, true)
+	alg := _NewAgeAlg(globula, false)
 	printer := outputformat.GetPrint()
 
 	alg.breakConnections(ncut, vynilElement)
 
-	alg.turnRandomBinsIntoC(OcontainingCount)
+	alg.turnRandomBinsIntoC(OcontainingCount - ncut)
 
 	// At the end, distribute crosslinks
 	if warning, err := alg.aging3DistributeCrosslinks(ncross); warning != nil {
@@ -296,6 +296,9 @@ func DoAging3(globula *views.GlobulaView, ncut, OcontainingCount, ncross int) er
 }
 
 func (alg *_AgeAlg) aging3DistributeCrosslinks(ncross int) (warning, err error) {
+	if ncross == 0 {
+		return nil, nil
+	}
 	warning = nil
 	err = nil
 	trialsCount := 0

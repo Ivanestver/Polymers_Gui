@@ -215,7 +215,6 @@ func main() {
 				if err != nil {
 					continue
 				}
-				nOContaining = int(float64(ncut) * float64(nOContaining) / 100.0)
 				ncross, err := strconv.Atoi(data["ncross"].(string))
 				if err != nil {
 					continue
