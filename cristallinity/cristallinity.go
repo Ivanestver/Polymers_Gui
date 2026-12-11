@@ -910,10 +910,10 @@ func analyzeWithPercent(analyzer *_CristallinityAnalyzer, topPercent float64) {
 			return -1
 		}
 	})
-	partOf := int(float64(len(sticks)) * topPercent)
+	partOf := max(int(float64(len(sticks))*topPercent), 1)
 	sticks = sticks[:partOf]
 	analyzer.analyzeOrientationSticks(sticks)
-	filename := "cristall_sticks.data"
+	filename := "cristall_sticks_percent.data"
 	DebugDomains(analyzer.globula, []_CristallizedDomain{sticks}, []base.MendeleevTableElement{base.S}, filename)
 }
 
@@ -948,7 +948,7 @@ func analyzeJoinDomains(analyzer *_CristallinityAnalyzer) {
 		}
 		return sticks
 	}()
-	filename := "cristall_sticks.data"
+	filename := "cristall_sticks_domains.data"
 	DebugDomains(analyzer.globula, []_CristallizedDomain{sticks}, []base.MendeleevTableElement{base.S}, filename)
 }
 
