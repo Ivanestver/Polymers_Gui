@@ -63,3 +63,7 @@ func (alg *SurfaceCalcAlg) Calc() []datatypes.IPolymer {
 	globaldata.SetSpaceDimention(spaceDimention)
 	return polymers
 }
+
+func (alg *SurfaceCalcAlg) Renumber(polymers []datatypes.IPolymer) {
+	RenumberStraight(polymers)
+}

@@ -168,3 +168,7 @@ func (alg *ThreadCalcAlg) defineStartMonomers() []base.Vector3DF {
 	}
 	return startPositions
 }
+
+func (alg *ThreadCalcAlg) Renumber(polymers []datatypes.IPolymer) {
+	RenumberStraight(polymers)
+}

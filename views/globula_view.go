@@ -36,14 +36,6 @@ func NewGlobulaView(polymers []dt.IPolymer, globulaType GlobulaProperty) *Globul
 	for i := 0; i < len(polymers); i++ {
 		newGlobulaView.polymers[i] = NewPolymerView(polymers[i])
 	}
-	monomerNumber := int64(1)
-	for _, polymer := range newGlobulaView.polymers {
-		for monNumber := range polymer.Len() {
-			mon := polymer.GetMonomerByIdx(monNumber)
-			mon.Number = monomerNumber
-			monomerNumber++
-		}
-	}
 	newGlobulaView.commonClusterDone = false
 	newGlobulaView.globulaProperties = make(map[GlobulaProperty]bool)
 	newGlobulaView.globulaProperties[globulaType] = true

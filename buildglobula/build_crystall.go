@@ -293,3 +293,7 @@ func deleteFile(filename string) error {
 	}
 	return err
 }
+
+func (alg *CrystallCalcAlg) Renumber(polymers []datatypes.IPolymer) {
+	RenumberStraight(polymers)
+}

@@ -440,14 +440,11 @@ func buildGlobula(algType buildglobula.AlgType, predefinedParams []string) {
 	}
 	calcAlg := buildglobula.CreateCalcAlg(inputData_, algType)
 	finishedPolymers := calcAlg.Calc()
+	calcAlg.Renumber(finishedPolymers)
 	if finishedPolymers == nil {
 		printer.PrintlnError("The result of building is nil")
 	} else {
-		polymers := make([]datatypes.IPolymer, len(finishedPolymers))
-		for i := 0; i < len(polymers); i++ {
-			polymers[i] = finishedPolymers[i]
-		}
-		globula = views.NewGlobulaView(polymers, inputData_.GetGlobulaType())
+		globula = views.NewGlobulaView(finishedPolymers, inputData_.GetGlobulaType())
 	}
 }
 

@@ -208,3 +208,7 @@ func (alg *GlobulaCalcAlg) getNextCurrentPosition(potentialConfigs []*datatypes.
 		}
 	}
 }
+
+func (alg *GlobulaCalcAlg) Renumber(polymers []datatypes.IPolymer) {
+	RenumberStraight(polymers)
+}

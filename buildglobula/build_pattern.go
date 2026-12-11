@@ -150,3 +150,7 @@ func fillToLength(s string, upToLength int) string {
 	}
 	return newS
 }
+
+func (alg *PatternCalcAlg) Renumber(polymers []datatypes.IPolymer) {
+	RenumberStraight(polymers)
+}

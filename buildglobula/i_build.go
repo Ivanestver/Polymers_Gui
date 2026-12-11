@@ -18,6 +18,7 @@ const (
 
 type ICalcAlg interface {
 	Calc() []datatypes.IPolymer
+	Renumber([]datatypes.IPolymer)
 }
 
 type ICalcAlgInputData interface {
@@ -99,4 +100,15 @@ func CreateCalcAlg(inputData ICalcAlgInputData, algType AlgType) ICalcAlg {
 		return nil
 	}
 	return nil
+}
+
+func RenumberStraight(polymers []datatypes.IPolymer) {
+	number := int64(1)
+	for _, polymer := range polymers {
+		for i := 0; i < polymer.Len(); i++ {
+			mon := polymer.GetMonomerByIdx(i)
+			mon.Number = number
+			number++
+		}
+	}
 }

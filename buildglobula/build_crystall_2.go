@@ -573,3 +573,7 @@ func (alg *Crystall2CalcAlg) hardenPolymer(polymer datatypes.IPolymer) {
 		currMonomer = field.GetMonomerByCoords(base.AddVecF(currMonomer.Coords(), base.MultiplyByConstantF(alg.getLateralDirection(), stepLengthInAmorphousPart)))
 	}
 }
+
+func (alg *Crystall2CalcAlg) Renumber(polymers []datatypes.IPolymer) {
+	RenumberStraight(polymers)
+}
