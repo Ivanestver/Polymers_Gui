@@ -85,6 +85,7 @@ func makePolymers(lammpsStruct *lammps_structs.LammpsStruct, field datatypes.IFi
 			panic(fmt.Sprintf("Неизвестный элемент: %s", atomTypeStruct.AtomLabel))
 		}
 		a.MonomerType = mendeleevTableElement
+		a.Number = int64(atom.AtomID)
 		polymer.AddMonomerNoConnection(a)
 	}
 
