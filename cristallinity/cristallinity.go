@@ -81,17 +81,25 @@ func areColinear(v1, v2 base.Vector3DF) bool {
 
 type _CarbonSkeleton []*datatypes.Monomer
 
+type _CarbonSkeletonUnit struct {
+	monomer            *datatypes.Monomer
+	othersCount        int
+	carbonSiblingCount int
+}
+
 type _CristallinityCarbonSkeletonBuilder struct {
-	globula *views.GlobulaView
-	level   ScaleLevel
-	carbons map[int64]*datatypes.Monomer
+	globula  *views.GlobulaView
+	level    ScaleLevel
+	carbons  map[int64]*datatypes.Monomer
+	carbons2 map[int64]_CarbonSkeletonUnit
 }
 
 func makeCarbonSkeletonBuilder(globula *views.GlobulaView, level ScaleLevel) *_CristallinityCarbonSkeletonBuilder {
 	return &_CristallinityCarbonSkeletonBuilder{
-		globula: globula,
-		level:   level,
-		carbons: map[int64]*datatypes.Monomer{},
+		globula:  globula,
+		level:    level,
+		carbons:  map[int64]*datatypes.Monomer{},
+		carbons2: map[int64]_CarbonSkeletonUnit{},
 	}
 }
 
@@ -108,15 +116,80 @@ func (builder *_CristallinityCarbonSkeletonBuilder) Build() ([]_CarbonSkeleton, 
 		return carbonSkeleton, nil
 	}
 	// 1. Find a CH2 to realize where a carbon skeleton is
-	builder.defineAllCH2Carbons()
-	if len(builder.carbons) == 0 {
-		return nil, errors.New("отсутствуют мономеры -CH2-")
+	//builder.defineAllCH2Carbons()
+	builder.defineAllCH2CarbonsGeneral()
+	// if len(builder.carbons) == 0 {
+	// 	return nil, errors.New("отсутствуют мономеры -CH2-")
+	// }
+	// keys1 := base.NewSmartSet[int64]()
+	// for key := range builder.carbons {
+	// 	keys1.Add(key)
+	// }
+	keys2 := base.NewSmartSet[int64]()
+	for key := range builder.carbons2 {
+		keys2.Add(key)
 	}
+	//builder.findCarbonSkeletonsPolyethylene(keys1)
+	return builder.findCarbonSkeletonsGeneral(keys2)
+}
+
+func (builder *_CristallinityCarbonSkeletonBuilder) defineAllCH2Carbons() {
+	for polymernNumber := 0; polymernNumber < builder.globula.Len(); polymernNumber++ {
+		polymer := builder.globula.GetPolymerByIdx(polymernNumber)
+		for monomerIdx := 0; monomerIdx < polymer.Len(); monomerIdx++ {
+			monomer := polymer.GetMonomerByIdx(monomerIdx)
+			if monomer.IsNotTypeOf(base.C) {
+				continue
+			}
+			siblings := monomer.GetSiblings()
+			HCount := 0
+			for _, sibling := range siblings {
+				if sibling == nil {
+					continue
+				}
+				if sibling.IsTypeOf(base.H) {
+					HCount++
+				}
+			}
+			if HCount >= 2 {
+				builder.carbons[monomer.Number] = monomer
+			}
+		}
+	}
+}
+
+func (builder *_CristallinityCarbonSkeletonBuilder) defineAllCH2CarbonsGeneral() {
+	for polymernNumber := 0; polymernNumber < builder.globula.Len(); polymernNumber++ {
+		polymer := builder.globula.GetPolymerByIdx(polymernNumber)
+		for monomerIdx := 0; monomerIdx < polymer.Len(); monomerIdx++ {
+			monomer := polymer.GetMonomerByIdx(monomerIdx)
+			if monomer.IsNotTypeOf(base.C) {
+				continue
+			}
+			siblings := monomer.GetSiblings()
+			othersCount := 0
+			carbonSiblingCount := 0
+			for _, sibling := range siblings {
+				if sibling == nil {
+					continue
+				}
+				if sibling.IsNotTypeOf(base.C) {
+					othersCount++
+				} else {
+					carbonSiblingCount++
+				}
+			}
+			builder.carbons2[monomer.Number] = _CarbonSkeletonUnit{
+				monomer:            monomer,
+				othersCount:        othersCount,
+				carbonSiblingCount: carbonSiblingCount,
+			}
+		}
+	}
+}
+
+func (builder *_CristallinityCarbonSkeletonBuilder) findCarbonSkeletonsPolyethylene(keys *base.SmartSet[int64]) ([]_CarbonSkeleton, error) {
 	carbonSkeletons := make([]_CarbonSkeleton, 0)
-	keys := base.NewSmartSet[int64]()
-	for key := range builder.carbons {
-		keys.Add(key)
-	}
 	for !keys.IsEmpty() {
 		// 2. Go back and forth to recover the carbon skeleton
 		key := keys.Get(0)
@@ -175,29 +248,106 @@ func (builder *_CristallinityCarbonSkeletonBuilder) Build() ([]_CarbonSkeleton, 
 	return carbonSkeletons, nil
 }
 
-func (builder *_CristallinityCarbonSkeletonBuilder) defineAllCH2Carbons() {
-	for polymernNumber := 0; polymernNumber < builder.globula.Len(); polymernNumber++ {
-		polymer := builder.globula.GetPolymerByIdx(polymernNumber)
-		for monomerIdx := 0; monomerIdx < polymer.Len(); monomerIdx++ {
-			monomer := polymer.GetMonomerByIdx(monomerIdx)
-			if monomer.IsNotTypeOf(base.C) {
+func (builder *_CristallinityCarbonSkeletonBuilder) findCarbonSkeletonsGeneral(keys *base.SmartSet[int64]) ([]_CarbonSkeleton, error) {
+	carbonSkeletons := make([]_CarbonSkeleton, 0)
+	for !keys.IsEmpty() {
+		currKeyNumber := 0
+		key := keys.Get(currKeyNumber)
+		unit := builder.carbons2[key]
+		for unit.carbonSiblingCount != 2 || unit.othersCount != 2 {
+			currKeyNumber++
+			if keys.Size() == currKeyNumber {
+				for !keys.IsEmpty() {
+					keys.Remove(keys.Get(0))
+				}
+				return carbonSkeletons, nil
+			}
+			key = keys.Get(currKeyNumber)
+			unit = builder.carbons2[key]
+		}
+		keys.Remove(key)
+		carbonSkeleton := _CarbonSkeleton{}
+		siblings := unit.monomer.GetSiblings()
+		currIsLeft := true
+		for _, sibling := range siblings {
+			if sibling.Number == unit.monomer.Number ||
+				sibling.IsNotTypeOf(base.C) {
 				continue
 			}
-			siblings := monomer.GetSiblings()
-			HCount := 0
-			for _, sibling := range siblings {
-				if sibling == nil {
-					continue
+			tmp := builder.defineBranch(builder.carbons2[sibling.Number], unit.monomer.Number, keys)
+			if currIsLeft {
+				currIsLeft = false
+				for _, t := range slices.Backward(tmp) {
+					carbonSkeleton = append(carbonSkeleton, t)
 				}
-				if sibling.IsTypeOf(base.H) {
-					HCount++
-				}
-			}
-			if HCount >= 2 {
-				builder.carbons[monomer.Number] = monomer
+				carbonSkeleton = append(carbonSkeleton, unit.monomer)
+			} else {
+				carbonSkeleton = append(carbonSkeleton, tmp...)
+				carbonSkeletons = append(carbonSkeletons, carbonSkeleton)
+				carbonSkeleton = _CarbonSkeleton{}
+				break
 			}
 		}
 	}
+	return carbonSkeletons, nil
+}
+
+func (builder *_CristallinityCarbonSkeletonBuilder) defineBranch(startCarbon _CarbonSkeletonUnit, parentCarbonNumber int64, keys *base.SmartSet[int64]) _CarbonSkeleton {
+	stack := base.Stack{}
+	stack.Push(startCarbon)
+	used := base.UnorderedSet[int64]{}
+	used.Insert(parentCarbonNumber)
+	carbonSkeleton := _CarbonSkeleton{}
+	for !stack.IsEmpty() {
+		currItemObj, _ := stack.Pop()
+		currItem := currItemObj.(_CarbonSkeletonUnit)
+		used.Insert(currItem.monomer.Number)
+		keys.Remove(currItem.monomer.Number)
+		if currItem.carbonSiblingCount > 2 {
+			carbonSkeleton = append(carbonSkeleton, currItem.monomer)
+			siblings := currItem.monomer.GetSiblings()
+			condition := func(c _CarbonSkeletonUnit) bool {
+				return c.carbonSiblingCount == 2 && c.othersCount == 2
+			}
+			notFound := true
+			for range 2 {
+				for _, sibling := range siblings {
+					if sibling.IsNotTypeOf(base.C) {
+						continue
+					}
+					if used.Contains(sibling.Number) {
+						continue
+					}
+					carbonSibling := builder.carbons2[sibling.Number]
+					if condition(carbonSibling) {
+						stack.Push(carbonSibling)
+						notFound = false
+						break
+					}
+				}
+				if notFound {
+					condition = func(c _CarbonSkeletonUnit) bool {
+						return c.carbonSiblingCount == 1 && c.othersCount == 3
+					}
+				} else {
+					break
+				}
+			}
+		} else if currItem.carbonSiblingCount == 1 && currItem.othersCount != 2 {
+			carbonSkeleton = append(carbonSkeleton, currItem.monomer)
+		} else {
+			carbonSkeleton = append(carbonSkeleton, currItem.monomer)
+			siblings := currItem.monomer.GetSiblings()
+			for _, sibling := range siblings {
+				if sibling.IsNotTypeOf(base.C) ||
+					used.Contains(sibling.Number) {
+					continue
+				}
+				stack.Push(builder.carbons2[sibling.Number])
+			}
+		}
+	}
+	return carbonSkeleton
 }
 
 func (builder *_CristallinityCarbonSkeletonBuilder) defineSkeleton(carbonSkeleton *_CarbonSkeleton, fCurrMon, fPrevMon func(s *_CarbonSkeleton) *datatypes.Monomer, fAdd func(s *_CarbonSkeleton, newMon *datatypes.Monomer)) error {
