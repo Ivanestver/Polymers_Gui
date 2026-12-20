@@ -135,19 +135,6 @@ func (applier *_TrajectoriesApplier) getBoxBounds() (box [3][2]float64, err erro
 	return
 }
 
-func (applier *_TrajectoriesApplier) calculateNewMonomerCoords(currCoords base.Vector3DF, trjItem *_TrjItem, box _BoxBounds) base.Vector3DF {
-	offsets := make([]float64, len(box))
-	for i := range offsets {
-		offsets[i] = box[i][1] - box[i][0]
-	}
-	newCoords := currCoords
-	for i := range newCoords {
-		newCoords[i] = offsets[i]*trjItem.S[i] + box[i][0]
-		newCoords[i] = newCoords[i] + offsets[i]*float64(trjItem.K[i])
-	}
-	return newCoords
-}
-
 func (applier *_TrajectoriesApplier) makeStep(numberOfAtoms int) error {
 	for applier.fileReader.Scan() {
 		if strings.Contains(applier.fileReader.Text(), "Coordinates") {
