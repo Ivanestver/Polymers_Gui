@@ -43,7 +43,8 @@ func makeField(fieldType datatypes.FieldType, spaceDimention [3][2]float64) data
 
 func makePolymers(lammpsStruct *lammps_structs.LammpsStruct, field datatypes.IField, fieldType datatypes.FieldType) ([]datatypes.IPolymer, error) {
 	polymersMap := make(map[int]datatypes.IPolymer)
-	for _, atom := range lammpsStruct.Atoms {
+	atoms := normalizeAtoms(lammpsStruct)
+	for _, atom := range atoms {
 		moleculeID := atom.MoleculeID - 1
 		polymer, ok := polymersMap[moleculeID]
 		var a *datatypes.Monomer
@@ -87,6 +88,48 @@ func makePolymers(lammpsStruct *lammps_structs.LammpsStruct, field datatypes.IFi
 		polymers[i] = polymer
 	}
 	return polymers, nil
+}
+
+func normalizeAtoms(lammpsStruct *lammps_structs.LammpsStruct) []lammps_structs.Atom {
+	normalizedAtoms := make([]lammps_structs.Atom, len(lammpsStruct.Atoms))
+	centerOfMasses := lammps_structs.AtomCoords{X: 0, Y: 0, Z: 0}
+	for i, atom := range lammpsStruct.Atoms {
+		newCoords := atom.AtomCoords
+		if atom.PeriodicImageFlags.NX > 0 {
+			newCoords.X += float64(atom.PeriodicImageFlags.NX) * lammpsStruct.SpaceDimention[lammps_structs.DimentionTypeX][lammps_structs.DimentionUpperValue]
+		}
+		if atom.PeriodicImageFlags.NX < 0 {
+			newCoords.X += float64(atom.PeriodicImageFlags.NX) * lammpsStruct.SpaceDimention[lammps_structs.DimentionTypeX][lammps_structs.DimentionLowerValue]
+		}
+		if atom.PeriodicImageFlags.NY > 0 {
+			newCoords.Y += float64(atom.PeriodicImageFlags.NY) * lammpsStruct.SpaceDimention[lammps_structs.DimentionTypeY][lammps_structs.DimentionUpperValue]
+		}
+		if atom.PeriodicImageFlags.NY < 0 {
+			newCoords.Y += float64(atom.PeriodicImageFlags.NY) * lammpsStruct.SpaceDimention[lammps_structs.DimentionTypeY][lammps_structs.DimentionLowerValue]
+		}
+		if atom.PeriodicImageFlags.NZ > 0 {
+			newCoords.Z += float64(atom.PeriodicImageFlags.NZ) * lammpsStruct.SpaceDimention[lammps_structs.DimentionTypeZ][lammps_structs.DimentionUpperValue]
+		}
+		if atom.PeriodicImageFlags.NZ < 0 {
+			newCoords.Z += float64(atom.PeriodicImageFlags.NZ) * lammpsStruct.SpaceDimention[lammps_structs.DimentionTypeZ][lammps_structs.DimentionLowerValue]
+		}
+		centerOfMasses.X += newCoords.X
+		centerOfMasses.Y += newCoords.Y
+		centerOfMasses.Z += newCoords.Z
+		normalizedAtoms[i] = lammps_structs.Atom{
+			Label:              atom.Label,
+			AtomID:             atom.AtomID,
+			MoleculeID:         atom.MoleculeID,
+			AtomType:           atom.AtomType,
+			Q:                  atom.Q,
+			AtomCoords:         newCoords,
+			PeriodicImageFlags: lammps_structs.PeriodicImageFlags{NX: 0, NY: 0, NZ: 0},
+		}
+	}
+	centerOfMasses.X /= float64(len(normalizedAtoms))
+	centerOfMasses.Y /= float64(len(normalizedAtoms))
+	centerOfMasses.Z /= float64(len(normalizedAtoms))
+	return normalizedAtoms
 }
 
 func setupBonds(lammpsStruct *lammps_structs.LammpsStruct, field datatypes.IField) error {
