@@ -11,26 +11,6 @@ import (
 	lammps_structs "github.com/Ivanestver/lammps-file-parser/structs"
 )
 
-type _LammpsMetadata struct {
-	atomsCount     int
-	atomTypesCount int
-	bondsCount     int
-	bondTypesCount int
-	atomTypes      map[string]struct {
-		Mass  int
-		Label string
-	}
-	bondTypes map[string]struct {
-		sth1 int
-		sth2 float64
-	}
-	polymers map[int]*datatypes.Polymer
-	atoms    map[int64]struct {
-		Monomer       *datatypes.Monomer
-		PolymerNumber int
-	}
-}
-
 type _LammpsLoader struct {
 }
 
