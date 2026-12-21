@@ -129,6 +129,11 @@ func normalizeAtoms(lammpsStruct *lammps_structs.LammpsStruct) []lammps_structs.
 	centerOfMasses.X /= float64(len(normalizedAtoms))
 	centerOfMasses.Y /= float64(len(normalizedAtoms))
 	centerOfMasses.Z /= float64(len(normalizedAtoms))
+	for i := range normalizedAtoms {
+		normalizedAtoms[i].AtomCoords.X -= centerOfMasses.X
+		normalizedAtoms[i].AtomCoords.Y -= centerOfMasses.Y
+		normalizedAtoms[i].AtomCoords.Z -= centerOfMasses.Z
+	}
 	return normalizedAtoms
 }
 
