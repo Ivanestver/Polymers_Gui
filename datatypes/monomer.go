@@ -139,7 +139,7 @@ func (monomer *Monomer) Copy() *Monomer {
 	return newMon
 }
 
-func (monomer *Monomer) DeepCopy(field *Field) *Monomer {
+func (monomer *Monomer) DeepCopy(field IField) *Monomer {
 	newMon := NewMonomer(monomer.coords, monomer.MonomerType)
 
 	if monomer.NextMonomer != nil {
