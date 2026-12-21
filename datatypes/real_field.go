@@ -63,17 +63,6 @@ func (realField *_RealFieldStorage) GetMonomer(coords base.Vector3DF) *Monomer {
 					Coordinate: coords[base.AxisZ],
 					Monomer:    newMonomer,
 				}, leftZ, &realField.Nodes[leftX].Subnodes[leftY].Subnodes)
-				if !slices.IsSortedFunc(realField.Nodes[leftX].Subnodes[leftY].Subnodes, func(left, right _Node) int {
-					if left.Coordinate < right.Coordinate {
-						return -1
-					} else if left.Coordinate > right.Coordinate {
-						return 1
-					} else {
-						return 0
-					}
-				}) {
-					panic("Not sorted")
-				}
 				return newMonomer
 			}
 		} else {
@@ -87,18 +76,6 @@ func (realField *_RealFieldStorage) GetMonomer(coords base.Vector3DF) *Monomer {
 					},
 				},
 			}, leftY, &realField.Nodes[leftX].Subnodes)
-
-			if !slices.IsSortedFunc(realField.Nodes[leftX].Subnodes, func(left, right _Node) int {
-				if left.Coordinate < right.Coordinate {
-					return -1
-				} else if left.Coordinate > right.Coordinate {
-					return 1
-				} else {
-					return 0
-				}
-			}) {
-				panic("Not sorted")
-			}
 			return newMonomer
 		}
 	} else {
@@ -117,18 +94,6 @@ func (realField *_RealFieldStorage) GetMonomer(coords base.Vector3DF) *Monomer {
 				},
 			},
 		}, leftX, &realField.Nodes)
-
-		if !slices.IsSortedFunc(realField.Nodes, func(left, right _Node) int {
-			if left.Coordinate < right.Coordinate {
-				return -1
-			} else if left.Coordinate > right.Coordinate {
-				return 1
-			} else {
-				return 0
-			}
-		}) {
-			panic("Not sorted")
-		}
 		return newMonomer
 	}
 }
@@ -140,6 +105,18 @@ func (realField *_RealFieldStorage) insert(what _Node, after int, where *[]_Node
 		*where = append([]_Node{what}, (*where)...)
 	} else {
 		*where = append((*where)[:after+1], append([]_Node{what}, (*where)[after+1:]...)...)
+	}
+
+	if !slices.IsSortedFunc(*where, func(left, right _Node) int {
+		if left.Coordinate < right.Coordinate {
+			return -1
+		} else if left.Coordinate > right.Coordinate {
+			return 1
+		} else {
+			return 0
+		}
+	}) {
+		panic("Not sorted")
 	}
 }
 
