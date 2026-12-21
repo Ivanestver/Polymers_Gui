@@ -22,8 +22,32 @@ type _Node struct {
 	Monomer    *Monomer
 }
 
+func (node *_Node) DeepCopy(field IField) _Node {
+	newNode := _Node{
+		Coordinate: node.Coordinate,
+		Subnodes:   make([]_Node, len(node.Subnodes)),
+	}
+	for i, subnode := range node.Subnodes {
+		newNode.Subnodes[i] = subnode.DeepCopy(field)
+	}
+	if node.Monomer != nil {
+		newNode.Monomer = node.Monomer.DeepCopy(field)
+	}
+	return newNode
+}
+
 type _RealFieldStorage struct {
 	Nodes []_Node
+}
+
+func (storage *_RealFieldStorage) DeepCopy(field IField) *_RealFieldStorage {
+	newStorage := &_RealFieldStorage{
+		Nodes: make([]_Node, len(storage.Nodes)),
+	}
+	for i, node := range storage.Nodes {
+		newStorage.Nodes[i] = node.DeepCopy(field)
+	}
+	return newStorage
 }
 
 func (realField *_RealFieldStorage) GetMonomer(coords base.Vector3DF) *Monomer {
@@ -312,6 +336,7 @@ func (realField *RealField) DeepCopy() IField {
 		newMon := newRealField.GetMonomerByCoords(mon.coords)
 		newMon.DeepCopyFrom(mon, newRealField)
 	}
+	newRealField.(*RealField).monomers2 = realField.monomers2.DeepCopy(realField)
 	return newRealField
 }
 
