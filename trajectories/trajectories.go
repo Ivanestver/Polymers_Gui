@@ -51,22 +51,23 @@ func (applier *_TrajectoriesApplier) apply() error {
 	defer fileForS.Close()
 	fileForS.WriteString("Timestep;Cos (stick);Tensor (stick);Cos (C-to-C);Tensor (C-to-C);CristallinityRate\n")
 	for _, filename := range applier.trajectoriesFileNames {
-		file, err := os.Open(filename)
+		trjFileReader, err := CreateFileReader(filename)
 		if err != nil {
 			return err
 		}
-		applier.fileReader = bufio.NewScanner(file)
-		numberOfAtoms, err := applier.getNumberOfAtoms()
-		if err != nil {
-			return err
-		}
-		for {
-			timestep := applier.getNextTimestep()
-			fmt.Printf("Timestep: %d\n", timestep)
-			// Apply trajectories
-			if err = applier.makeStep(numberOfAtoms); err != nil {
-				break
+		defer trjFileReader.Close()
+		trjFileReader.Prepare()
+		setNewCoords := func(number int64, x, y, z float64) error {
+			if mon, ok := applier.monomers[number]; ok {
+				field := applier.globula.GetPolymerByIdx(0).GetUnderlinedField()
+				return field.MoveMonomer(mon, base.Vector3DF{x, y, z})
+			} else {
+				return fmt.Errorf("нет мономера с номером %d", number)
 			}
+		}
+		for trjFileReader.Move(setNewCoords) {
+			timestep := trjFileReader.GetCurrentTimestemp()
+			fmt.Printf("Timestep: %d\n", timestep)
 			if err := applier.calculateS(timestep, fileForS); err != nil {
 				return err
 			}
