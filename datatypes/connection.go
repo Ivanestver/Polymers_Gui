@@ -49,11 +49,11 @@ func MakeConnection(mon1, mon2 *Monomer, connectionType ConnectionType) error {
 		return errors.New("one of monomers is nil")
 	}
 	side := GetSideByMonomers(mon1, mon2)
-	if side == SideUndefined {
+	if base.VectorsAreEqualF(side, SideUndefined) {
 		return errors.New("cannot connect non-contiguous monomers")
 	}
-	conn := mon1.sides[side]
-	if conn == nil {
+	conn, ok := mon1.sides[side]
+	if !ok {
 		newConn := NewConnection([2]*Monomer{mon1, mon2}, connectionType)
 		mon1.sides[side] = newConn
 		mon2.sides[GetReversedSide(side)] = newConn

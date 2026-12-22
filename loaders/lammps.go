@@ -141,7 +141,7 @@ func setupBonds(lammpsStruct *lammps_structs.LammpsStruct, field datatypes.IFiel
 			lammpsMon2.Z,
 		})
 		side := mon1.GetSideOfSibling(mon2)
-		if side == datatypes.SideUndefined {
+		if base.VectorsAreEqualF(side, datatypes.SideUndefined) {
 			if err := datatypes.MakeConnection(mon1, mon2, datatypes.ConnectionType{
 				Number: bond.ConnectionType,
 				Length: lammpsStruct.BondTypes[bond.ConnectionType-1].Length,
