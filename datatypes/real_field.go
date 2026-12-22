@@ -51,19 +51,25 @@ func (storage *_RealFieldStorage) DeepCopy(field IField) *_RealFieldStorage {
 }
 
 func (realField *_RealFieldStorage) GetMonomer(coords base.Vector3DF) *Monomer {
+	if monomer := realField.findMonomerByCoords(coords); monomer != nil {
+		return monomer
+	} else {
+		realField.addMonomer(coords)
+		return realField.findMonomerByCoords(coords)
+	}
+}
+
+func (realField *_RealFieldStorage) addMonomer(coords base.Vector3DF) {
 	if leftX, isExact := realField.find(coords[base.AxisX], realField.Nodes); isExact {
 		subnodes := realField.Nodes[leftX].Subnodes
 		if leftY, isExact := realField.find(coords[base.AxisY], subnodes); isExact {
 			subnodes := subnodes[leftY].Subnodes
-			if leftZ, isExact := realField.find(coords[base.AxisZ], subnodes); isExact {
-				return subnodes[leftZ].Monomer
-			} else {
+			if leftZ, isExact := realField.find(coords[base.AxisZ], subnodes); !isExact {
 				newMonomer := NewMonomer(coords, base.C)
 				realField.insert(_Node{
 					Coordinate: coords[base.AxisZ],
 					Monomer:    newMonomer,
 				}, leftZ, &realField.Nodes[leftX].Subnodes[leftY].Subnodes)
-				return newMonomer
 			}
 		} else {
 			newMonomer := NewMonomer(coords, base.C)
@@ -76,7 +82,6 @@ func (realField *_RealFieldStorage) GetMonomer(coords base.Vector3DF) *Monomer {
 					},
 				},
 			}, leftY, &realField.Nodes[leftX].Subnodes)
-			return newMonomer
 		}
 	} else {
 		newMonomer := NewMonomer(coords, base.C)
@@ -94,7 +99,24 @@ func (realField *_RealFieldStorage) GetMonomer(coords base.Vector3DF) *Monomer {
 				},
 			},
 		}, leftX, &realField.Nodes)
-		return newMonomer
+	}
+}
+
+func (realField *_RealFieldStorage) findMonomerByCoords(coords base.Vector3DF) *Monomer {
+	if leftX, isExact := realField.find(coords[base.AxisX], realField.Nodes); isExact {
+		subnodes := realField.Nodes[leftX].Subnodes
+		if leftY, isExact := realField.find(coords[base.AxisY], subnodes); isExact {
+			subnodes := subnodes[leftY].Subnodes
+			if leftZ, isExact := realField.find(coords[base.AxisZ], subnodes); isExact {
+				return subnodes[leftZ].Monomer
+			} else {
+				return nil
+			}
+		} else {
+			return nil
+		}
+	} else {
+		return nil
 	}
 }
 
