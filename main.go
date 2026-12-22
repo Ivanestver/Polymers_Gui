@@ -114,12 +114,13 @@ func main() {
 	cmdReader := bufio.NewReader(os.Stdin)
 	isWorking := true
 	for isWorking {
-		printer.Print("> ")
+		printer.Print("polymer_tool> ")
 		var line string
 		if len(commands) == 0 {
 			line, _ = cmdReader.ReadString('\n')
 		} else {
 			line = commands[0]
+			printer.Println(line)
 			commands = commands[1:]
 		}
 		command, data := interp.Interpret(line)
