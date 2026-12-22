@@ -180,6 +180,31 @@ func (realField *_RealFieldStorage) find(value float64, nodes []_Node) (index in
 	return
 }
 
+func (realField *_RealFieldStorage) remove(coords base.Vector3DF) bool {
+	if pointOnX, isExact := realField.find(coords[base.AxisX], realField.Nodes); isExact {
+		subnodesOnY := realField.Nodes[pointOnX].Subnodes
+		if pointOnY, isExact := realField.find(coords[base.AxisY], subnodesOnY); isExact {
+			subnodesOnZ := subnodesOnY[pointOnY].Subnodes
+			if pointToElement, isExact := realField.find(coords[base.AxisZ], subnodesOnZ); isExact {
+				subnodesOnY[pointOnY].Subnodes = slices.Delete(subnodesOnY[pointOnY].Subnodes, pointToElement, pointToElement+1)
+				if len(subnodesOnY[pointOnY].Subnodes) == 0 {
+					realField.Nodes[pointOnX].Subnodes = slices.Delete(realField.Nodes[pointOnX].Subnodes, pointOnY, pointOnY+1)
+				}
+				if len(realField.Nodes[pointOnX].Subnodes) == 0 {
+					realField.Nodes = slices.Delete(realField.Nodes, pointOnX, pointOnX+1)
+				}
+				return true
+			} else {
+				return false
+			}
+		} else {
+			return false
+		}
+	} else {
+		return false
+	}
+}
+
 type RealField struct {
 	monomers  map[base.Vector3DF]*Monomer
 	monomers2 *_RealFieldStorage
