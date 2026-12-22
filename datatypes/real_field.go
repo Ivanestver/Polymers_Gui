@@ -40,6 +40,12 @@ type _RealFieldStorage struct {
 	Nodes []_Node
 }
 
+func createRealFieldStorage() *_RealFieldStorage {
+	return &_RealFieldStorage{
+		Nodes: make([]_Node, 0),
+	}
+}
+
 func (storage *_RealFieldStorage) DeepCopy(field IField) *_RealFieldStorage {
 	newStorage := &_RealFieldStorage{
 		Nodes: make([]_Node, len(storage.Nodes)),
@@ -240,9 +246,7 @@ func NewRealField(restrictions [3][2]float64) *RealField {
 		{Lower: restrictions[2][0], Higher: restrictions[2][1]},
 	})
 	realField.monomers = make(map[base.Vector3DF]*Monomer)
-	realField.monomers2 = &_RealFieldStorage{
-		Nodes: make([]_Node, 0),
-	}
+	realField.monomers2 = createRealFieldStorage()
 	return realField
 }
 
