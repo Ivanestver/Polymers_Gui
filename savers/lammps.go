@@ -91,7 +91,9 @@ func turnGlobulaIntoLammpsStruct(globula *views.GlobulaView) (*lammps_structs.La
 	lammpsStruct := lammps_structs.NewLammpsStruct(0, 0, 0, 0, 0, 0)
 	writeSpaceDimention(lammpsStruct)
 	writeAtoms(globula, lammpsStruct)
-	writeBonds(globula, lammpsStruct)
+	if err := writeBonds(globula, lammpsStruct); err != nil {
+		return nil, err
+	}
 	return lammpsStruct, nil
 }
 
@@ -191,7 +193,7 @@ func createUpdateAtomsInfo(lammpsStruct *lammps_structs.LammpsStruct, atomsTypes
 	}
 }
 
-func writeBonds(globula *views.GlobulaView, lammpsStruct *lammps_structs.LammpsStruct) {
+func writeBonds(globula *views.GlobulaView, lammpsStruct *lammps_structs.LammpsStruct) error {
 	bondTypes := base.NewDictionary[dt.ConnectionType, lammps_structs.BondType](func(left, right dt.ConnectionType) bool {
 		return left.Number == right.Number // && base.CompareFloatWithE(left.Length, right.Length, 1e-4)
 	})
@@ -201,7 +203,10 @@ func writeBonds(globula *views.GlobulaView, lammpsStruct *lammps_structs.LammpsS
 		polymer := globula.GetPolymerByIdx(polNumber)
 		for monNumber := 0; monNumber < polymer.Len(); monNumber++ {
 			mon := polymer.GetMonomerByIdx(monNumber)
-			siblings := mon.GetSiblings()
+			siblings, err := mon.GetSiblings()
+			if err != nil {
+				return err
+			}
 			for _, sibling := range siblings {
 				pair := [2]int{}
 				if mon.Number < sibling.Number {
@@ -233,6 +238,7 @@ func writeBonds(globula *views.GlobulaView, lammpsStruct *lammps_structs.LammpsS
 			return 1
 		}
 	})
+	return nil
 }
 
 func createUpdateBondsInfo(lammpsStruct *lammps_structs.LammpsStruct, bondTypes *base.Dictionary[dt.ConnectionType, lammps_structs.BondType]) func(*dt.Monomer, *dt.Monomer) {

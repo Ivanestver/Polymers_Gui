@@ -7,7 +7,7 @@ type Graph struct {
 	enabled []bool
 }
 
-func NewGraph(globula *views.GlobulaView) *Graph {
+func NewGraph(globula *views.GlobulaView) (*Graph, error) {
 	nodesCount := globula.GetAtomsCount()
 	graph := &Graph{
 		graph:   make([][]int, nodesCount),
@@ -26,7 +26,10 @@ func NewGraph(globula *views.GlobulaView) *Graph {
 		for monomerNumber := 0; monomerNumber < polymer.Len(); monomerNumber++ {
 			monomer := polymer.GetMonomerByIdx(monomerNumber)
 			if monomer != nil {
-				siblings := monomer.GetSiblings()
+				siblings, err := monomer.GetSiblings()
+				if err != nil {
+					return nil, err
+				}
 				for _, sibling := range siblings {
 					graph.graph[monomer.Number-1][sibling.Number-1] = 1
 				}
@@ -34,7 +37,7 @@ func NewGraph(globula *views.GlobulaView) *Graph {
 		}
 	}
 
-	return graph
+	return graph, nil
 }
 
 func (graph *Graph) GetNodesCount() int {

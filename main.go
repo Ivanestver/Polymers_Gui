@@ -350,7 +350,9 @@ func main() {
 			} else {
 				axises = []base.Axis{base.AxisX, base.AxisY, base.AxisZ}
 			}
-			cycles.Analyze(globula, axises, steps)
+			if err := cycles.Analyze(globula, axises, steps); err != nil {
+				printer.PrintlnError(err.Error())
+			}
 
 		case interp.CommandCristallinity:
 			if globulaDoesntExist() {

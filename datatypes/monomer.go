@@ -51,19 +51,21 @@ func (monomer *Monomer) GetSibling(side Side) (*Monomer, error) {
 	}
 }
 
-func (monomer *Monomer) GetSiblings() []*Monomer {
+func (monomer *Monomer) GetSiblings() ([]*Monomer, error) {
 	siblings := make([]*Monomer, 0)
 	for _, con := range monomer.sides {
 		if con == nil || con.ConnType == ConnectionTypeUndefined {
 			continue
 		}
-		sibling, err := con.GetOtherSide(monomer)
-		if err != nil || sibling == nil || sibling.IsTypeOf(base.MendeleevTableElementUndefined) {
-			continue
+		if sibling, err := con.GetOtherSide(monomer); err != nil {
+			return nil, err
+		} else if sibling == nil || sibling.IsTypeOf(base.MendeleevTableElementUndefined) {
+			return nil, errors.New("sibling is corrupted")
+		} else {
+			siblings = append(siblings, sibling)
 		}
-		siblings = append(siblings, sibling)
 	}
-	return siblings
+	return siblings, nil
 }
 
 func (monomer *Monomer) GetSiblingsAlongAxis(axis base.Axis) []*Monomer {

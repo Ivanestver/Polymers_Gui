@@ -20,9 +20,13 @@ type CyclesAnalyzer struct {
 	stepsCount int
 }
 
-func NewCyclesAnalyzer(globula *views.GlobulaView, axises []base.Axis, stepsCount int) *CyclesAnalyzer {
+func NewCyclesAnalyzer(globula *views.GlobulaView, axises []base.Axis, stepsCount int) (*CyclesAnalyzer, error) {
 	analyzer := &CyclesAnalyzer{}
-	analyzer.graph = NewGraph(globula)
+	graph, err := NewGraph(globula)
+	if err != nil {
+		return nil, err
+	}
+	analyzer.graph = graph
 	analyzer.globula = globula
 	analyzer.axises = axises
 	analyzer.printer = outputformat.GetPrint()
@@ -39,10 +43,10 @@ func NewCyclesAnalyzer(globula *views.GlobulaView, axises []base.Axis, stepsCoun
 			}
 		}
 	}
-	return analyzer
+	return analyzer, nil
 }
 
-func Analyze(globula *views.GlobulaView, axises []base.Axis, stepsCount int) {
+func Analyze(globula *views.GlobulaView, axises []base.Axis, stepsCount int) error {
 	file, err := os.Create("cycles.log")
 	if err != nil {
 		panic(err)
@@ -50,12 +54,16 @@ func Analyze(globula *views.GlobulaView, axises []base.Axis, stepsCount int) {
 	defer file.Close()
 	oldPrinter := outputformat.GetPrint()
 	outputformat.SetPrint(outputformat.NewFilePrint(file))
-	analyzer := NewCyclesAnalyzer(globula, axises, stepsCount)
+	analyzer, err := NewCyclesAnalyzer(globula, axises, stepsCount)
+	if err != nil {
+		return err
+	}
 	analyzer.analyzeOrigin()
 	analyzer.analyzePreprocessed()
 	analyzer.analyzeSurfaceIntersections()
 	analyzer.analyzePaths()
 	outputformat.SetPrint(oldPrinter)
+	return nil
 }
 
 func (analyzer *CyclesAnalyzer) analyzeOrigin() {
