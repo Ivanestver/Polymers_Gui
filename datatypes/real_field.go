@@ -240,7 +240,7 @@ func (realField *_RealFieldStorage) remove(coords base.Vector3DF) bool {
 }
 
 type RealField struct {
-	monomers2 *_RealFieldStorage
+	storage *_RealFieldStorage
 }
 
 func NewRealField(restrictions [3][2]float64) *RealField {
@@ -250,7 +250,7 @@ func NewRealField(restrictions [3][2]float64) *RealField {
 		{Lower: restrictions[1][0], Higher: restrictions[1][1]},
 		{Lower: restrictions[2][0], Higher: restrictions[2][1]},
 	})
-	realField.monomers2 = createRealFieldStorage()
+	realField.storage = createRealFieldStorage()
 	return realField
 }
 
@@ -260,19 +260,19 @@ func (realField *RealField) GetType() FieldType {
 
 func (realField *RealField) MakeFilled(monomer *Monomer) {
 	if globaldata.GetGlobalData().SpaceDimention.PointInSpace(&monomer.coords) {
-		realField.monomers2.addMonomer(monomer.coords, monomer)
+		realField.storage.addMonomer(monomer.coords, monomer)
 	}
 }
 
 func (realField *RealField) MakeFree(monomer *Monomer) {
 	if globaldata.GetGlobalData().SpaceDimention.PointInSpace(&monomer.coords) {
-		realField.monomers2.remove(monomer.coords)
+		realField.storage.remove(monomer.coords)
 	}
 }
 
 func (realField *RealField) IsFree(coords base.Vector3DF) bool {
 	if globaldata.GetGlobalData().SpaceDimention.PointInSpace(&coords) {
-		mon := realField.monomers2.findMonomerByCoords(coords)
+		mon := realField.storage.findMonomerByCoords(coords)
 		return mon == nil
 	} else {
 		return false
@@ -291,7 +291,7 @@ func (realField *RealField) GetMonomerByCoords(coords base.Vector3DF) *Monomer {
 	// 	realField.monomers[roundedCoords] = m1
 	// 	return m1
 	// }
-	return realField.monomers2.GetMonomer(coords)
+	return realField.storage.GetMonomer(coords)
 }
 
 func (realField *RealField) roundCoords(coords base.Vector3DF) base.Vector3DF {
@@ -303,11 +303,11 @@ func (realField *RealField) roundCoords(coords base.Vector3DF) base.Vector3DF {
 }
 
 func (realField *RealField) MoveMonomer(monomer *Monomer, to base.Vector3DF) error {
-	if !realField.monomers2.remove(monomer.coords) {
+	if !realField.storage.remove(monomer.coords) {
 		return fmt.Errorf("нет указанного мономера: %v", monomer.coords)
 	}
 	monomer.coords = to
-	realField.monomers2.addMonomer(monomer.coords, monomer)
+	realField.storage.addMonomer(monomer.coords, monomer)
 	return nil
 }
 
@@ -357,7 +357,7 @@ func (realField *RealField) GetMaxMonomersByAxis(axis base.Axis) []*Monomer {
 
 func (realField *RealField) DeepCopy() IField {
 	newRealField := realField.CopyFieldOnly()
-	newRealField.(*RealField).monomers2 = realField.monomers2.DeepCopy(realField)
+	newRealField.(*RealField).storage = realField.storage.DeepCopy(realField)
 	return newRealField
 }
 

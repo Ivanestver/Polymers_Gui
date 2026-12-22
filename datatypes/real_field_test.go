@@ -173,7 +173,7 @@ func TestCreateField(t *testing.T) {
 		t.Errorf("Higher Z of the Space check failed. Expected: %d, got: %f", 3, (*spaceDimention)[base.AxisZ].Higher)
 	}
 
-	if realField.monomers2 == nil {
+	if realField.storage == nil {
 		t.Error("realField.monomers is nil")
 	}
 }
@@ -202,10 +202,10 @@ func TestMoveMonomerInRealField(t *testing.T) {
 		t.Fatalf("Move monomer failed: %s", err.Error())
 	}
 
-	if len(realField.monomers2.Nodes) != 1 {
-		t.Fatalf("The length of X axis values must be 1. Got: %d", len(realField.monomers2.Nodes))
+	if len(realField.storage.Nodes) != 1 {
+		t.Fatalf("The length of X axis values must be 1. Got: %d", len(realField.storage.Nodes))
 	}
-	Yvalues := realField.monomers2.Nodes[0]
+	Yvalues := realField.storage.Nodes[0]
 	if Yvalues.Coordinate != desiredPosition[base.AxisX] {
 		t.Fatalf("Wrong X value. Expected: %f, got: %f", desiredPosition[base.AxisX], Yvalues.Coordinate)
 	}
