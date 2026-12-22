@@ -173,10 +173,6 @@ func TestCreateField(t *testing.T) {
 		t.Errorf("Higher Z of the Space check failed. Expected: %d, got: %f", 3, (*spaceDimention)[base.AxisZ].Higher)
 	}
 
-	if realField.monomers == nil {
-		t.Error("realField.monomers is nil")
-	}
-
 	if realField.monomers2 == nil {
 		t.Error("realField.monomers is nil")
 	}

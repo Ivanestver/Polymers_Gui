@@ -240,7 +240,6 @@ func (realField *_RealFieldStorage) remove(coords base.Vector3DF) bool {
 }
 
 type RealField struct {
-	monomers  map[base.Vector3DF]*Monomer
 	monomers2 *_RealFieldStorage
 }
 
@@ -251,7 +250,6 @@ func NewRealField(restrictions [3][2]float64) *RealField {
 		{Lower: restrictions[1][0], Higher: restrictions[1][1]},
 		{Lower: restrictions[2][0], Higher: restrictions[2][1]},
 	})
-	realField.monomers = make(map[base.Vector3DF]*Monomer)
 	realField.monomers2 = createRealFieldStorage()
 	return realField
 }
@@ -314,52 +312,51 @@ func (realField *RealField) MoveMonomer(monomer *Monomer, to base.Vector3DF) err
 }
 
 func (realField *RealField) GetMonomersWithin(lower, higher base.Vector3DF) []*Monomer {
-	isIn := func(point base.Vector3DF) bool {
-		return base.PointInSpace(&point, &lower, &higher)
-	}
-	monomers := make([]*Monomer, 0)
-	for point, mon := range realField.monomers {
-		if isIn(point) {
-			monomers = append(monomers, mon)
-		}
-	}
-	return monomers
+	panic("GetMonomersWithin must be rewritten with RealFieldStorage")
+	// isIn := func(point base.Vector3DF) bool {
+	// 	return base.PointInSpace(&point, &lower, &higher)
+	// }
+	// monomers := make([]*Monomer, 0)
+	// for point, mon := range realField.monomers {
+	// 	if isIn(point) {
+	// 		monomers = append(monomers, mon)
+	// 	}
+	// }
+	// return monomers
 }
 
 func (realField *RealField) GetMinMonomersByAxis(axis base.Axis) []*Monomer {
-	minMonomers := make([]*Monomer, 0)
-	for point, mon := range realField.monomers {
-		if len(minMonomers) == 0 || point[axis] < minMonomers[0].Coords()[axis] {
-			minMonomers = []*Monomer{mon}
-		} else if base.CompareFloat(point[axis], minMonomers[0].Coords()[axis]) {
-			minMonomers = append(minMonomers, mon)
-		} else {
-			continue
-		}
-	}
-	return minMonomers
+	panic("GetMinMonomersByAxis must be rewritten with RealFieldStorage")
+	// minMonomers := make([]*Monomer, 0)
+	// for point, mon := range realField.monomers {
+	// 	if len(minMonomers) == 0 || point[axis] < minMonomers[0].Coords()[axis] {
+	// 		minMonomers = []*Monomer{mon}
+	// 	} else if base.CompareFloat(point[axis], minMonomers[0].Coords()[axis]) {
+	// 		minMonomers = append(minMonomers, mon)
+	// 	} else {
+	// 		continue
+	// 	}
+	// }
+	// return minMonomers
 }
 
 func (realField *RealField) GetMaxMonomersByAxis(axis base.Axis) []*Monomer {
-	minMonomers := make([]*Monomer, 0)
-	for point, mon := range realField.monomers {
-		if len(minMonomers) == 0 || point[axis] > minMonomers[0].Coords()[axis] {
-			minMonomers = []*Monomer{mon}
-		} else if base.CompareFloat(point[axis], minMonomers[0].Coords()[axis]) {
-			minMonomers = append(minMonomers, mon)
-		} else {
-			continue
-		}
-	}
-	return minMonomers
+	panic("GetMaxMonomersByAxis must be rewritten with RealFieldStorage")
+	// minMonomers := make([]*Monomer, 0)
+	// for point, mon := range realField.monomers {
+	// 	if len(minMonomers) == 0 || point[axis] > minMonomers[0].Coords()[axis] {
+	// 		minMonomers = []*Monomer{mon}
+	// 	} else if base.CompareFloat(point[axis], minMonomers[0].Coords()[axis]) {
+	// 		minMonomers = append(minMonomers, mon)
+	// 	} else {
+	// 		continue
+	// 	}
+	// }
+	// return minMonomers
 }
 
 func (realField *RealField) DeepCopy() IField {
 	newRealField := realField.CopyFieldOnly()
-	for _, mon := range realField.monomers {
-		newMon := newRealField.GetMonomerByCoords(mon.coords)
-		newMon.DeepCopyFrom(mon, newRealField)
-	}
 	newRealField.(*RealField).monomers2 = realField.monomers2.DeepCopy(realField)
 	return newRealField
 }
