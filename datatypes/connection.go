@@ -2,6 +2,7 @@ package datatypes
 
 import (
 	"errors"
+	"fmt"
 	"polymers/base"
 )
 
@@ -23,7 +24,7 @@ func (conn *Connection) GetOtherSide(currMonomer *Monomer) (*Monomer, error) {
 	} else if MonomersAreEqual(conn.monomers[1], currMonomer) {
 		return conn.monomers[0], nil
 	} else {
-		return nil, errors.New("Connection is corrupted")
+		return nil, fmt.Errorf("мономер %v не принадлежит связи с концами %v и %v", currMonomer.coords, conn.monomers[0].coords, conn.monomers[1].coords)
 	}
 }
 
