@@ -60,37 +60,43 @@ func (realField *_RealFieldStorage) GetMonomer(coords base.Vector3DF) *Monomer {
 	if monomer := realField.findMonomerByCoords(coords); monomer != nil {
 		return monomer
 	} else {
-		realField.addMonomer(coords)
+		realField.addMonomer(coords, nil)
 		return realField.findMonomerByCoords(coords)
 	}
 }
 
-func (realField *_RealFieldStorage) addMonomer(coords base.Vector3DF) {
+func (realField *_RealFieldStorage) addMonomer(coords base.Vector3DF, monomer *Monomer) {
 	if leftX, isExact := realField.find(coords[base.AxisX], realField.Nodes); isExact {
 		subnodes := realField.Nodes[leftX].Subnodes
 		if leftY, isExact := realField.find(coords[base.AxisY], subnodes); isExact {
 			subnodes := subnodes[leftY].Subnodes
 			if leftZ, isExact := realField.find(coords[base.AxisZ], subnodes); !isExact {
-				newMonomer := NewMonomer(coords, base.C)
+				if monomer == nil {
+					monomer = NewMonomer(coords, base.C)
+				}
 				realField.insert(_Node{
 					Coordinate: coords[base.AxisZ],
-					Monomer:    newMonomer,
+					Monomer:    monomer,
 				}, leftZ, &realField.Nodes[leftX].Subnodes[leftY].Subnodes)
 			}
 		} else {
-			newMonomer := NewMonomer(coords, base.C)
+			if monomer == nil {
+				monomer = NewMonomer(coords, base.C)
+			}
 			realField.insert(_Node{
 				Coordinate: coords[base.AxisY],
 				Subnodes: []_Node{
 					{
 						Coordinate: coords[base.AxisZ],
-						Monomer:    newMonomer,
+						Monomer:    monomer,
 					},
 				},
 			}, leftY, &realField.Nodes[leftX].Subnodes)
 		}
 	} else {
-		newMonomer := NewMonomer(coords, base.C)
+		if monomer == nil {
+			monomer = NewMonomer(coords, base.C)
+		}
 		realField.insert(_Node{
 			Coordinate: coords[base.AxisX],
 			Subnodes: []_Node{
@@ -99,7 +105,7 @@ func (realField *_RealFieldStorage) addMonomer(coords base.Vector3DF) {
 					Subnodes: []_Node{
 						{
 							Coordinate: coords[base.AxisZ],
-							Monomer:    newMonomer,
+							Monomer:    monomer,
 						},
 					},
 				},
@@ -311,7 +317,7 @@ func (realField *RealField) MoveMonomer(monomer *Monomer, to base.Vector3DF) err
 		return fmt.Errorf("нет указанного мономера: %v", monomer.coords)
 	}
 	monomer.coords = to
-	realField.monomers2.addMonomer(monomer.coords)
+	realField.monomers2.addMonomer(monomer.coords, monomer)
 	return nil
 }
 
