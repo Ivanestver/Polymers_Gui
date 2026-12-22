@@ -23,6 +23,7 @@ func (loader *_LammpsLoader) Load(filename string, fieldType datatypes.FieldType
 	if err != nil {
 		return nil, err
 	}
+	normalizeAtoms(jsonStruct)
 	return parseFromJSON(jsonStruct, fieldType)
 }
 
@@ -43,8 +44,7 @@ func makeField(fieldType datatypes.FieldType, spaceDimention [3][2]float64) data
 
 func makePolymers(lammpsStruct *lammps_structs.LammpsStruct, field datatypes.IField, fieldType datatypes.FieldType) ([]datatypes.IPolymer, error) {
 	polymersMap := make(map[int]datatypes.IPolymer)
-	atoms := normalizeAtoms(lammpsStruct)
-	for _, atom := range atoms {
+	for _, atom := range lammpsStruct.Atoms {
 		moleculeID := atom.MoleculeID - 1
 		polymer, ok := polymersMap[moleculeID]
 		var a *datatypes.Monomer
@@ -90,10 +90,9 @@ func makePolymers(lammpsStruct *lammps_structs.LammpsStruct, field datatypes.IFi
 	return polymers, nil
 }
 
-func normalizeAtoms(lammpsStruct *lammps_structs.LammpsStruct) []lammps_structs.Atom {
-	normalizedAtoms := make([]lammps_structs.Atom, len(lammpsStruct.Atoms))
+func normalizeAtoms(lammpsStruct *lammps_structs.LammpsStruct) {
 	centerOfMasses := lammps_structs.AtomCoords{X: 0, Y: 0, Z: 0}
-	for i, atom := range lammpsStruct.Atoms {
+	for _, atom := range lammpsStruct.Atoms {
 		newCoords := atom.AtomCoords
 		if atom.PeriodicImageFlags.NX > 0 {
 			newCoords.X += float64(atom.PeriodicImageFlags.NX) * lammpsStruct.SpaceDimention[lammps_structs.DimentionTypeX][lammps_structs.DimentionUpperValue]
@@ -116,25 +115,15 @@ func normalizeAtoms(lammpsStruct *lammps_structs.LammpsStruct) []lammps_structs.
 		centerOfMasses.X += newCoords.X
 		centerOfMasses.Y += newCoords.Y
 		centerOfMasses.Z += newCoords.Z
-		normalizedAtoms[i] = lammps_structs.Atom{
-			Label:              atom.Label,
-			AtomID:             atom.AtomID,
-			MoleculeID:         atom.MoleculeID,
-			AtomType:           atom.AtomType,
-			Q:                  atom.Q,
-			AtomCoords:         newCoords,
-			PeriodicImageFlags: lammps_structs.PeriodicImageFlags{NX: 0, NY: 0, NZ: 0},
-		}
 	}
-	centerOfMasses.X /= float64(len(normalizedAtoms))
-	centerOfMasses.Y /= float64(len(normalizedAtoms))
-	centerOfMasses.Z /= float64(len(normalizedAtoms))
-	for i := range normalizedAtoms {
-		normalizedAtoms[i].AtomCoords.X -= centerOfMasses.X
-		normalizedAtoms[i].AtomCoords.Y -= centerOfMasses.Y
-		normalizedAtoms[i].AtomCoords.Z -= centerOfMasses.Z
+	centerOfMasses.X /= float64(len(lammpsStruct.Atoms))
+	centerOfMasses.Y /= float64(len(lammpsStruct.Atoms))
+	centerOfMasses.Z /= float64(len(lammpsStruct.Atoms))
+	for i := range lammpsStruct.Atoms {
+		lammpsStruct.Atoms[i].AtomCoords.X -= centerOfMasses.X
+		lammpsStruct.Atoms[i].AtomCoords.Y -= centerOfMasses.Y
+		lammpsStruct.Atoms[i].AtomCoords.Z -= centerOfMasses.Z
 	}
-	return normalizedAtoms
 }
 
 func setupBonds(lammpsStruct *lammps_structs.LammpsStruct, field datatypes.IField) error {
