@@ -58,7 +58,7 @@ func (monomer *Monomer) GetSiblings() ([]*Monomer, error) {
 			continue
 		}
 		if sibling, err := con.GetOtherSide(monomer); err != nil {
-			return nil, err
+			continue
 		} else if sibling == nil || sibling.IsTypeOf(base.MendeleevTableElementUndefined) {
 			return nil, errors.New("sibling is corrupted")
 		} else {
