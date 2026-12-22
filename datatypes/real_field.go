@@ -262,10 +262,7 @@ func (realField *RealField) GetType() FieldType {
 
 func (realField *RealField) MakeFilled(monomer *Monomer) {
 	if globaldata.GetGlobalData().SpaceDimention.PointInSpace(&monomer.coords) {
-		roundedCoords := realField.roundCoords(monomer.coords)
-		if _, ok := realField.monomers[roundedCoords]; !ok {
-			realField.monomers[roundedCoords] = monomer
-		}
+		realField.monomers2.addMonomer(monomer.coords, monomer)
 	}
 }
 
