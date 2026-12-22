@@ -267,10 +267,9 @@ func (realField *RealField) MakeFilled(monomer *Monomer) {
 }
 
 func (realField *RealField) MakeFree(monomer *Monomer) {
-	if !globaldata.GetGlobalData().SpaceDimention.PointInSpace(&monomer.coords) {
-		return
+	if globaldata.GetGlobalData().SpaceDimention.PointInSpace(&monomer.coords) {
+		realField.monomers2.remove(monomer.coords)
 	}
-	realField.monomers[realField.roundCoords(monomer.coords)] = nil
 }
 
 func (realField *RealField) IsFree(coords base.Vector3DF) bool {
