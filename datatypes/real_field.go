@@ -303,13 +303,11 @@ func (realField *RealField) roundCoords(coords base.Vector3DF) base.Vector3DF {
 }
 
 func (realField *RealField) MoveMonomer(monomer *Monomer, to base.Vector3DF) error {
-	roundedCoords := realField.roundCoords(monomer.coords)
-	if _, ok := realField.monomers[roundedCoords]; !ok {
-		return fmt.Errorf("нет указанного мономера: %v", roundedCoords)
+	if !realField.monomers2.remove(monomer.coords) {
+		return fmt.Errorf("нет указанного мономера: %v", monomer.coords)
 	}
-	delete(realField.monomers, roundedCoords)
 	monomer.coords = to
-	realField.monomers[realField.roundCoords(to)] = monomer
+	realField.monomers2.addMonomer(monomer.coords)
 	return nil
 }
 
