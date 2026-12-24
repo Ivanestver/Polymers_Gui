@@ -8,6 +8,7 @@ import (
 	"polymers/base"
 	"polymers/cristallinity"
 	"polymers/datatypes"
+	"polymers/globaldata"
 	"polymers/savers"
 	"polymers/views"
 	"strconv"
@@ -60,6 +61,13 @@ func (applier *_TrajectoriesApplier) apply() error {
 		setNewCoords := func(number int64, x, y, z float64) error {
 			if mon, ok := applier.monomers[number]; ok {
 				field := applier.globula.GetPolymerByIdx(0).GetUnderlinedField()
+				newSpaceDimention := &globaldata.GetGlobalData().SpaceDimention
+				newSpaceDimention[base.AxisX].Lower = min(newSpaceDimention[base.AxisX].Lower, x)
+				newSpaceDimention[base.AxisX].Higher = max(newSpaceDimention[base.AxisX].Higher, x)
+				newSpaceDimention[base.AxisY].Lower = min(newSpaceDimention[base.AxisY].Lower, y)
+				newSpaceDimention[base.AxisY].Higher = max(newSpaceDimention[base.AxisY].Higher, y)
+				newSpaceDimention[base.AxisZ].Lower = min(newSpaceDimention[base.AxisZ].Lower, z)
+				newSpaceDimention[base.AxisZ].Higher = max(newSpaceDimention[base.AxisZ].Higher, z)
 				return field.MoveMonomer(mon, base.Vector3DF{x, y, z})
 			} else {
 				return fmt.Errorf("нет мономера с номером %d", number)

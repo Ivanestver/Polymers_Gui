@@ -122,10 +122,17 @@ func normalizeAtoms(lammpsStruct *lammps_structs.LammpsStruct) {
 	centerOfMasses.X /= float64(len(lammpsStruct.Atoms))
 	centerOfMasses.Y /= float64(len(lammpsStruct.Atoms))
 	centerOfMasses.Z /= float64(len(lammpsStruct.Atoms))
+	newSpaceDimention := &lammpsStruct.SpaceDimention
 	for i := range lammpsStruct.Atoms {
 		lammpsStruct.Atoms[i].AtomCoords.X -= centerOfMasses.X
 		lammpsStruct.Atoms[i].AtomCoords.Y -= centerOfMasses.Y
 		lammpsStruct.Atoms[i].AtomCoords.Z -= centerOfMasses.Z
+		newSpaceDimention[lammps_structs.DimentionTypeX][lammps_structs.DimentionLowerValue] = min(newSpaceDimention[lammps_structs.DimentionTypeX][lammps_structs.DimentionLowerValue], lammpsStruct.Atoms[i].AtomCoords.X)
+		newSpaceDimention[lammps_structs.DimentionTypeX][lammps_structs.DimentionUpperValue] = max(newSpaceDimention[lammps_structs.DimentionTypeX][lammps_structs.DimentionUpperValue], lammpsStruct.Atoms[i].AtomCoords.X)
+		newSpaceDimention[lammps_structs.DimentionTypeY][lammps_structs.DimentionLowerValue] = min(newSpaceDimention[lammps_structs.DimentionTypeY][lammps_structs.DimentionLowerValue], lammpsStruct.Atoms[i].AtomCoords.Y)
+		newSpaceDimention[lammps_structs.DimentionTypeY][lammps_structs.DimentionUpperValue] = max(newSpaceDimention[lammps_structs.DimentionTypeY][lammps_structs.DimentionUpperValue], lammpsStruct.Atoms[i].AtomCoords.Y)
+		newSpaceDimention[lammps_structs.DimentionTypeZ][lammps_structs.DimentionLowerValue] = min(newSpaceDimention[lammps_structs.DimentionTypeZ][lammps_structs.DimentionLowerValue], lammpsStruct.Atoms[i].AtomCoords.Z)
+		newSpaceDimention[lammps_structs.DimentionTypeZ][lammps_structs.DimentionUpperValue] = max(newSpaceDimention[lammps_structs.DimentionTypeZ][lammps_structs.DimentionUpperValue], lammpsStruct.Atoms[i].AtomCoords.Z)
 	}
 }
 
