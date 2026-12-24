@@ -143,21 +143,7 @@ func (monomer *Monomer) Copy() *Monomer {
 
 func (monomer *Monomer) DeepCopy(field IField) *Monomer {
 	newMon := NewMonomer(monomer.coords, monomer.MonomerType)
-
-	if monomer.NextMonomer != nil {
-		newMon.NextMonomer = field.GetMonomerByCoords(monomer.NextMonomer.coords)
-	} else {
-		newMon.NextMonomer = nil
-	}
-
-	if monomer.PrevMonomer != nil {
-		newMon.PrevMonomer = field.GetMonomerByCoords(monomer.PrevMonomer.coords)
-	} else {
-		newMon.PrevMonomer = nil
-	}
-
-	newMon.Number = monomer.Number
-	newMon.sides = monomer.sides
+	newMon.DeepCopyFrom(monomer, field)
 	return newMon
 }
 
