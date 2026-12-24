@@ -31,24 +31,24 @@ func (reader *CarTrajFileReader) Prepare() error {
 	return nil
 }
 
-func (reader *CarTrajFileReader) Move(setNewCoords func(number int64, x, y, z float64) error) bool {
+func (reader *CarTrajFileReader) Move(setNewCoords func(number int64, x, y, z float64) error) (bool, error) {
 	if has, err := reader.readTimestep(); !has {
-		return false
+		return false, nil
 	} else if err != nil {
-		return false
+		return false, err
 	}
 	numberOfAtoms, err := reader.readNumberOfAtoms()
 	if err != nil {
-		return false
+		return false, err
 	}
 	boxBounds, err := reader.readBoxBounds()
 	if err != nil {
-		return false
+		return false, err
 	}
 	if err = reader.applyCoords(numberOfAtoms, boxBounds, setNewCoords); err != nil {
-		return false
+		return false, err
 	}
-	return true
+	return true, nil
 }
 
 func (reader *CarTrajFileReader) readTimestep() (bool, error) {

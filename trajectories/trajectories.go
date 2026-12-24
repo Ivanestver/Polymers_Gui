@@ -65,7 +65,12 @@ func (applier *_TrajectoriesApplier) apply() error {
 				return fmt.Errorf("нет мономера с номером %d", number)
 			}
 		}
-		for trjFileReader.Move(setNewCoords) {
+		for true {
+			if ok, err := trjFileReader.Move(setNewCoords); err != nil {
+				return err
+			} else if !ok {
+				break
+			}
 			timestep := trjFileReader.GetCurrentTimestemp()
 			fmt.Printf("Timestep: %d\n", timestep)
 			if err := applier.calculateS(timestep, fileForS); err != nil {

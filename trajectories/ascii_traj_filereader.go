@@ -3,9 +3,9 @@ package trajectories
 import (
 	"bufio"
 	"errors"
+	"fmt"
 	"os"
 	"polymers/base"
-	"polymers/outputformat"
 	"strconv"
 	"strings"
 )
@@ -36,7 +36,7 @@ func (reader *AsciiTrajFileReader) Prepare() error {
 	return errors.New("больше нет секций NUMBER OF ATOMS")
 }
 
-func (reader *AsciiTrajFileReader) Move(setNewCoords func(number int64, x, y, z float64) error) bool {
+func (reader *AsciiTrajFileReader) Move(setNewCoords func(number int64, x, y, z float64) error) (bool, error) {
 	for reader.fileReader.Scan() {
 		if strings.Contains(reader.fileReader.Text(), "Coordinates") {
 			reader.currentTimestep += 1
@@ -45,18 +45,17 @@ func (reader *AsciiTrajFileReader) Move(setNewCoords func(number int64, x, y, z 
 				line = strings.Trim(line, " ")
 				number, x, y, z, err := reader.getCoords(line)
 				if err != nil {
-					outputformat.GetPrint().PrintflnError("Строка %d: %s", i+1, err.Error())
-					return false
+					return false, fmt.Errorf("Строка %d: %s", i+1, err.Error())
 				}
 				if err := setNewCoords(number, x, y, z); err != nil {
-					outputformat.GetPrint().PrintflnError("Строка %d: %s", i+1, err.Error())
+					return false, fmt.Errorf("Строка %d: %s", i+1, err.Error())
 				}
 				reader.fileReader.Scan()
 			}
-			return true
+			return true, nil
 		}
 	}
-	return false
+	return false, nil
 }
 
 func (reader *AsciiTrajFileReader) getCoords(line string) (number int64, x, y, z float64, err error) {
