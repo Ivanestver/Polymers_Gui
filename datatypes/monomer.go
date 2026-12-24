@@ -172,6 +172,9 @@ func (monomer *Monomer) DeepCopyFrom(other *Monomer, field IField) {
 		MakeConnection(monomer, field.GetMonomerByCoords(otherSideOfOther.coords), conn.ConnType)
 	}
 	monomer.MonomerType = other.MonomerType
+	for property := range other.properties {
+		monomer.properties.Insert(property)
+	}
 }
 
 func MonomersAreEqual(left, right *Monomer) bool {
