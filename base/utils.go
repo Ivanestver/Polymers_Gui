@@ -179,7 +179,7 @@ func Sum[T Summable](container []T) T {
 	return sum
 }
 
-const Epsilon = 0.00001
+const Epsilon = 1e-6
 
 func CompareFloat(left, right float64) bool {
 	return math.Abs(left-right) <= Epsilon
