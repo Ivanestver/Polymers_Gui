@@ -87,6 +87,9 @@ func makePolymers(lammpsStruct *lammps_structs.LammpsStruct, field datatypes.IFi
 		}
 		polymers[i] = polymer
 	}
+	if err := field.CheckConsistency(); err != nil {
+		return nil, err
+	}
 	return polymers, nil
 }
 

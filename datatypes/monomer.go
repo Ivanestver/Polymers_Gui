@@ -2,6 +2,7 @@ package datatypes
 
 import (
 	"errors"
+	"fmt"
 	"polymers/base"
 	"polymers/outputformat"
 )
@@ -235,4 +236,18 @@ func (monomer *Monomer) RemoveProperty(property MonomerProperty) {
 	if monomer.HasProperty(property) {
 		monomer.properties.Remove(property)
 	}
+}
+
+// For testing purposes only
+func (monomer *Monomer) CheckConsistency() error {
+	for side, connection := range monomer.sides {
+		if connection == nil {
+			return fmt.Errorf("для стороны %v отсутствует объект соединения", side)
+		}
+		if !base.VectorsAreEqualF(connection.monomers[0].coords, monomer.coords) &&
+			!base.VectorsAreEqualF(connection.monomers[1].coords, monomer.coords) {
+			return fmt.Errorf("мономер с координатами %v имеет не своё соединение с мономерами %v и %v", monomer.coords, connection.monomers[0], connection.monomers[1])
+		}
+	}
+	return nil
 }

@@ -358,6 +358,9 @@ func (realField *RealField) GetMaxMonomersByAxis(axis base.Axis) []*Monomer {
 func (realField *RealField) DeepCopy() IField {
 	newRealField := realField.CopyFieldOnly()
 	newRealField.(*RealField).storage = realField.storage.DeepCopy(realField)
+	if err := realField.CheckConsistency(); err != nil {
+		panic(err.Error())
+	}
 	return newRealField
 }
 
@@ -369,4 +372,28 @@ func (field *RealField) CopyFieldOnly() IField {
 		{spaceDimention[base.AxisZ].Lower, spaceDimention[base.AxisZ].Higher},
 	})
 	return newRealField
+}
+
+func (field *RealField) CheckConsistency() error {
+	stack := base.Stack{}
+	for _, node := range field.storage.Nodes {
+		stack.Push(node)
+	}
+	for !stack.IsEmpty() {
+		obj, ok := stack.Pop()
+		if !ok {
+			continue
+		}
+		node := obj.(_Node)
+		if node.Monomer != nil {
+			if err := node.Monomer.CheckConsistency(); err != nil {
+				return err
+			}
+		} else {
+			for _, n := range node.Subnodes {
+				stack.Push(n)
+			}
+		}
+	}
+	return nil
 }

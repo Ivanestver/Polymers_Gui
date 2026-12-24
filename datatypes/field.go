@@ -219,3 +219,7 @@ func (field *Field) GetMaxMonomersByAxis(axis base.Axis) []*Monomer {
 	}
 	return minMonomers
 }
+
+func (field *Field) CheckConsistency() error {
+	return nil
+}

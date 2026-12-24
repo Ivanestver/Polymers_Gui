@@ -24,6 +24,7 @@ type IField interface {
 	GetMaxMonomersByAxis(axis base.Axis) []*Monomer
 	DeepCopy() IField
 	CopyFieldOnly() IField
+	CheckConsistency() error
 }
 
 func CreateField(fieldType FieldType, args ...any) IField {
