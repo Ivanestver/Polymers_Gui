@@ -108,6 +108,7 @@ func (reader *CarTrajFileReader) applyCoords(numberOfAtoms int, boxBounds global
 		return fmt.Errorf("на шаге %d отсутствует секция ATOMS", reader.currentTimestep)
 	}
 	massCenter := base.IdentityVectorF()
+	newCoordsMap := make(map[int64]base.Vector3DF)
 	for i := range numberOfAtoms {
 		if !reader.fileReader.Scan() { // move to "ITEM: ATOMS" and make 1 step
 			return fmt.Errorf("на шаге %d атомов меньше заявленного. Прочитано %d, должно быть %d", reader.currentTimestep, i, numberOfAtoms)
@@ -116,20 +117,27 @@ func (reader *CarTrajFileReader) applyCoords(numberOfAtoms int, boxBounds global
 		if err != nil {
 			return err
 		}
-		monomer, ok := monomers[model.AtomId]
-		if !ok {
-			return fmt.Errorf("нет мономера с координатами с id = %d и координатами {%f, %f, %f}", model.AtomId, model.XS, model.YS, model.ZS)
-		}
 		newCoords := base.Vector3DF{}
 		newCoords[base.AxisX] = getRealCoord(model.XS, float64(model.IX), boxBounds[base.AxisX].Lower, boxBounds[base.AxisX].Higher)
 		newCoords[base.AxisY] = getRealCoord(model.YS, float64(model.IY), boxBounds[base.AxisY].Lower, boxBounds[base.AxisY].Higher)
 		newCoords[base.AxisZ] = getRealCoord(model.ZS, float64(model.IZ), boxBounds[base.AxisZ].Lower, boxBounds[base.AxisZ].Higher)
-		updateSpaceDimention(newCoords)
-		if err = field.MoveMonomer(monomer, newCoords); err != nil {
-			return err
-		}
+		newCoordsMap[model.AtomId] = newCoords
+		massCenter[base.AxisX] += newCoords[base.AxisX]
+		massCenter[base.AxisY] += newCoords[base.AxisY]
+		massCenter[base.AxisZ] += newCoords[base.AxisZ]
 	}
 	massCenter.MultiplyByConstantF(1.0 / float64(numberOfAtoms))
+	for atomID, coords := range newCoordsMap {
+		monomer, ok := monomers[atomID]
+		if !ok {
+			return fmt.Errorf("нет мономера с координатами с id = %d", atomID)
+		}
+		coords[base.AxisX] -= massCenter[base.AxisX]
+		coords[base.AxisY] -= massCenter[base.AxisY]
+		coords[base.AxisZ] -= massCenter[base.AxisZ]
+		updateSpaceDimention(coords)
+		field.MoveMonomer(monomer, coords)
+	}
 	return nil
 }
 
