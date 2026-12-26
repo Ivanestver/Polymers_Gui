@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"polymers/base"
+	"polymers/datatypes"
 	"polymers/globaldata"
 	"strconv"
 	"strings"
@@ -31,7 +32,7 @@ func (reader *CarTrajFileReader) Prepare() error {
 	return nil
 }
 
-func (reader *CarTrajFileReader) Move(setNewCoords func(number int64, x, y, z float64) error) (bool, error) {
+func (reader *CarTrajFileReader) Move(monomers map[int64]*datatypes.Monomer, field datatypes.IField) (bool, error) {
 	if has, err := reader.readTimestep(); !has {
 		return false, nil
 	} else if err != nil {
@@ -45,7 +46,7 @@ func (reader *CarTrajFileReader) Move(setNewCoords func(number int64, x, y, z fl
 	if err != nil {
 		return false, err
 	}
-	if err = reader.applyCoords(numberOfAtoms, boxBounds, setNewCoords); err != nil {
+	if err = reader.applyCoords(numberOfAtoms, boxBounds, monomers, field); err != nil {
 		return false, err
 	}
 	return true, nil
@@ -102,7 +103,7 @@ func (reader *CarTrajFileReader) readBoxBounds() (globaldata.SpaceDimention, err
 	return boxBounds, nil
 }
 
-func (reader *CarTrajFileReader) applyCoords(numberOfAtoms int, boxBounds globaldata.SpaceDimention, setNewCoords func(number int64, x, y, z float64) error) error {
+func (reader *CarTrajFileReader) applyCoords(numberOfAtoms int, boxBounds globaldata.SpaceDimention, monomers map[int64]*datatypes.Monomer, field datatypes.IField) error {
 	if !reader.fileReader.Scan() { // move to "ITEM: ATOMS" and make 1 step
 		return fmt.Errorf("на шаге %d отсутствует секция ATOMS", reader.currentTimestep)
 	}
@@ -117,7 +118,13 @@ func (reader *CarTrajFileReader) applyCoords(numberOfAtoms int, boxBounds global
 		if err = reader.removePeriodicity(&model, boxBounds); err != nil {
 			return err
 		}
-		if err = setNewCoords(int64(model.AtomId), model.XS, model.YS, model.ZS); err != nil {
+		mon := monomers[int64(model.AtomId)]
+		coords := mon.Coords()
+		if err = setNewCoords(mon,
+			field,
+			coords[base.AxisX]+model.XS,
+			coords[base.AxisY]+model.YS,
+			coords[base.AxisZ]+model.ZS); err != nil {
 			return err
 		}
 	}

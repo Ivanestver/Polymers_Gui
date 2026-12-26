@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"polymers/base"
+	"polymers/datatypes"
 	"strconv"
 	"strings"
 )
@@ -36,7 +37,7 @@ func (reader *AsciiTrajFileReader) Prepare() error {
 	return errors.New("больше нет секций NUMBER OF ATOMS")
 }
 
-func (reader *AsciiTrajFileReader) Move(setNewCoords func(number int64, x, y, z float64) error) (bool, error) {
+func (reader *AsciiTrajFileReader) Move(monomers map[int64]*datatypes.Monomer, field datatypes.IField) (bool, error) {
 	for reader.fileReader.Scan() {
 		if strings.Contains(reader.fileReader.Text(), "Coordinates") {
 			reader.currentTimestep += 1
@@ -47,7 +48,8 @@ func (reader *AsciiTrajFileReader) Move(setNewCoords func(number int64, x, y, z 
 				if err != nil {
 					return false, fmt.Errorf("Строка %d: %s", i+1, err.Error())
 				}
-				if err := setNewCoords(number, x, y, z); err != nil {
+				mon := monomers[number]
+				if err := setNewCoords(mon, field, x, y, z); err != nil {
 					return false, fmt.Errorf("Строка %d: %s", i+1, err.Error())
 				}
 				reader.fileReader.Scan()
