@@ -107,6 +107,7 @@ func (reader *CarTrajFileReader) applyCoords(numberOfAtoms int, boxBounds global
 	if !reader.fileReader.Scan() { // move to "ITEM: ATOMS" and make 1 step
 		return fmt.Errorf("на шаге %d отсутствует секция ATOMS", reader.currentTimestep)
 	}
+	massCenter := base.IdentityVectorF()
 	for i := range numberOfAtoms {
 		if !reader.fileReader.Scan() { // move to "ITEM: ATOMS" and make 1 step
 			return fmt.Errorf("на шаге %d атомов меньше заявленного. Прочитано %d, должно быть %d", reader.currentTimestep, i, numberOfAtoms)
@@ -115,20 +116,25 @@ func (reader *CarTrajFileReader) applyCoords(numberOfAtoms int, boxBounds global
 		if err != nil {
 			return err
 		}
-		if err = reader.removePeriodicity(&model, boxBounds); err != nil {
-			return err
+		monomer, ok := monomers[model.AtomId]
+		if !ok {
+			return fmt.Errorf("нет мономера с координатами с id = %d и координатами {%f, %f, %f}", model.AtomId, model.XS, model.YS, model.ZS)
 		}
-		mon := monomers[int64(model.AtomId)]
-		coords := mon.Coords()
-		if err = setNewCoords(mon,
-			field,
-			coords[base.AxisX]+model.XS,
-			coords[base.AxisY]+model.YS,
-			coords[base.AxisZ]+model.ZS); err != nil {
+		newCoords := base.Vector3DF{}
+		newCoords[base.AxisX] = getRealCoord(model.XS, float64(model.IX), boxBounds[base.AxisX].Lower, boxBounds[base.AxisX].Higher)
+		newCoords[base.AxisY] = getRealCoord(model.YS, float64(model.IY), boxBounds[base.AxisY].Lower, boxBounds[base.AxisY].Higher)
+		newCoords[base.AxisZ] = getRealCoord(model.ZS, float64(model.IZ), boxBounds[base.AxisZ].Lower, boxBounds[base.AxisZ].Higher)
+		updateSpaceDimention(newCoords)
+		if err = field.MoveMonomer(monomer, newCoords); err != nil {
 			return err
 		}
 	}
+	massCenter.MultiplyByConstantF(1.0 / float64(numberOfAtoms))
 	return nil
+}
+
+func getRealCoord(s, i, lower, higher float64) float64 {
+	return lower + (s+i)*(higher-lower)
 }
 
 func (reader *CarTrajFileReader) readATOMSline(line string) (CarAtomLineModel, error) {
@@ -180,26 +186,14 @@ func (reader *CarTrajFileReader) readATOMSline(line string) (CarAtomLineModel, e
 	}, nil
 }
 
-func (reader *CarTrajFileReader) removePeriodicity(model *CarAtomLineModel, boxBounds globaldata.SpaceDimention) error {
-	if model.IX > 0 {
-		model.XS += float64(model.IX) + boxBounds[base.AxisX].Higher
-	}
-	if model.IX < 0 {
-		model.XS += float64(model.IX) + boxBounds[base.AxisX].Lower
-	}
-	if model.IY > 0 {
-		model.YS += float64(model.IY) + boxBounds[base.AxisY].Higher
-	}
-	if model.IY < 0 {
-		model.YS += float64(model.IY) + boxBounds[base.AxisY].Lower
-	}
-	if model.IZ > 0 {
-		model.ZS += float64(model.IZ) + boxBounds[base.AxisZ].Higher
-	}
-	if model.IZ < 0 {
-		model.ZS += float64(model.IZ) + boxBounds[base.AxisZ].Lower
-	}
-	return nil
+func updateSpaceDimention(coords base.Vector3DF) {
+	spaceDimention := &globaldata.GetGlobalData().SpaceDimention
+	spaceDimention[base.AxisX].Lower = min(spaceDimention[base.AxisX].Lower, coords[base.AxisX])
+	spaceDimention[base.AxisY].Lower = min(spaceDimention[base.AxisY].Lower, coords[base.AxisY])
+	spaceDimention[base.AxisZ].Lower = min(spaceDimention[base.AxisZ].Lower, coords[base.AxisZ])
+	spaceDimention[base.AxisX].Higher = max(spaceDimention[base.AxisX].Higher, coords[base.AxisX])
+	spaceDimention[base.AxisY].Higher = max(spaceDimention[base.AxisY].Higher, coords[base.AxisY])
+	spaceDimention[base.AxisZ].Higher = max(spaceDimention[base.AxisZ].Higher, coords[base.AxisZ])
 }
 
 func (reader *CarTrajFileReader) GetCurrentTimestemp() int {
