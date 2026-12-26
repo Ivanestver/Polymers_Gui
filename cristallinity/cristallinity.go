@@ -71,7 +71,7 @@ type _CristallizedDomain []_CristallizedStick
 
 func areCodirectional(v1, v2 base.Vector3DF) bool {
 	cosOfVectors := base.GetCos(v1, v2)
-	return cosOfVectors > 0.989
+	return cosOfVectors > 0.939
 }
 
 func areColinear(v1, v2 base.Vector3DF) bool {
@@ -757,7 +757,7 @@ func areClose(stick1, stick2 _CristallizedStick) bool {
 	d1Rd2L := base.SubtractVecF(d1Right, d2Left)
 	d1Rd2R := base.SubtractVecF(d1Right, d2Right)
 	minLength := min(d1Ld2L.Len(), d1Ld2R.Len(), d1Rd2L.Len(), d1Rd2R.Len())
-	const polyethyleneCutoffRadius float64 = 5.0
+	const polyethyleneCutoffRadius float64 = 10.0
 	return minLength < polyethyleneCutoffRadius
 }
 
