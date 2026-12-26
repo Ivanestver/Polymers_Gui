@@ -12,7 +12,7 @@ import (
 )
 
 type CarAtomLineModel struct {
-	AtomId   int
+	AtomId   int64
 	AtomType int
 	XS       float64
 	YS       float64
@@ -136,7 +136,7 @@ func (reader *CarTrajFileReader) readATOMSline(line string) (CarAtomLineModel, e
 	if len(parts) != 8 {
 		return CarAtomLineModel{}, fmt.Errorf("на шаге %d строка \"%s\" не соответствует шаблону", reader.currentTimestep, line)
 	}
-	atomId, err := strconv.Atoi(parts[0])
+	atomId, err := strconv.ParseInt(parts[0], 10, 64)
 	if err != nil {
 		return CarAtomLineModel{}, err
 	}
