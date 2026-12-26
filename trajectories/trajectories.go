@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"polymers/base"
 	"polymers/cristallinity"
@@ -44,6 +45,16 @@ func newTrajectoriesApplier(globula *views.GlobulaView, trajectoriesFilenames []
 }
 
 func (applier *_TrajectoriesApplier) apply() error {
+	timestepFolder := applier.outputFilename + "/timesteps"
+	if _, err := os.Stat(timestepFolder); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			if err = os.Mkdir(timestepFolder, os.ModePerm); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+	}
 	fileForS, err := os.Create(applier.outputFilename + "/s.csv")
 	if err != nil {
 		return err
