@@ -597,6 +597,47 @@ func applyCristallinity(sticks []_CristallizedStick, monomerType base.MendeleevT
 	}
 }
 
+func DebugDomainsWithGlobula(globula *views.GlobulaView, domains []_CristallizedDomain, filename string) {
+	if len(filename) == 0 {
+		return
+	}
+	newField := globula.GetPolymerByIdx(0).GetUnderlinedField().CopyFieldOnly()
+	newPolymers := []datatypes.IPolymer{}
+	for iPol := range globula.Len() {
+		polymer := globula.GetPolymerByIdx(iPol)
+		newPolymer := datatypes.NewIPolymer(newField.GetType(), newField, int64(iPol))
+		for iMon := range polymer.Len() {
+			mon := polymer.GetMonomerByIdx(iMon)
+			if mon.IsNotTypeOf(base.C) {
+				continue
+			}
+			newMon := newField.GetMonomerByCoords(mon.Coords())
+			newPolymer.AddMonomer(newMon)
+		}
+		newPolymers = append(newPolymers, newPolymer)
+	}
+	newGlobula := views.NewGlobulaView(newPolymers, views.GlobulaGlobulaType)
+	for _, domain := range domains {
+		for _, stick := range domain {
+			for _, monInStick := range stick {
+				monInGlobula := newField.GetMonomerByCoords(monInStick.Coords())
+				monInGlobula.MonomerType = base.O
+			}
+		}
+	}
+	if s, err := savers.SaveToLammps(newGlobula); err == nil {
+		file, err := os.Create(filename)
+		if err == nil {
+			defer file.Close()
+			file.WriteString(s)
+		} else {
+			panic(err.Error())
+		}
+	} else {
+		panic(err.Error())
+	}
+}
+
 func (analyzer *_CristallinityAnalyzer) joinSticksToDomains(sticks []_CristallizedStick) []_CristallizedDomain {
 	sets := make(map[int]base.UnorderedSet[int])
 	for i := range sticks {
@@ -1018,6 +1059,7 @@ func AnalyzeToOutside(globula *views.GlobulaView, offset int, level ScaleLevel, 
 			elements[i] = table[i]
 		}
 		DebugDomains(globula, domains, elements, *debugFilename)
+		DebugDomainsWithGlobula(globula, domains, *debugFilename+"whole_")
 	}
 	return
 }
